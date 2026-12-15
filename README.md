@@ -198,7 +198,7 @@ What the project shows:
 
 ## Limitations
 
-- **Synthetic stream.** The fraud patterns are simple and fixed, and the labels come from the producer.
+- **Synthetic stream.** The fraud patterns are simple and fixed, and the labels come from the producer. This project tests the plumbing (exactly-once delivery, windows, state), which the generator exercises fully; how a model trained this way does on real card fraud is measured in [realtime-fraud-detection-ml](https://github.com/DiegoTDDD/realtime-fraud-detection-ml#on-real-card-transactions) (PR-AUC 0.78 on 284,807 real transactions, against 0.99 on this stream).
 - **Dashboard lag.** It runs about 3 minutes behind real time, because each window waits for the watermark. Events more than 2 minutes late are kept in Bronze but left out of Gold.
 - **Single machine.** One broker, local Spark and local disk, with no replication. On a cluster the same code writes Delta to object storage, and a scheduler (cron, Airflow) runs the health and maintenance commands.
 - **Alerts through a webhook.** No paging service or on-call rotation; the health check's exit code and webhook are where one would plug in.
