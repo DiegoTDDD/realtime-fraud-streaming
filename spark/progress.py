@@ -65,7 +65,7 @@ class ProgressLog(StreamingQueryListener):
             f.write(json.dumps(record) + "\n")
 
     def onQueryStarted(self, event: QueryStartedEvent) -> None:
-        self.names[str(event.id)] = event.name
+        self.names[str(event.id)] = event.name or str(event.id)  # unnamed queries go by id
         self._write({"query": event.name, "event": "started", "timestamp": event.timestamp})
 
     def onQueryProgress(self, event: QueryProgressEvent) -> None:
