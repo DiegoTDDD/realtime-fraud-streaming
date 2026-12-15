@@ -15,6 +15,14 @@ addopts = "-ra"
 markers = ["spark: needs a local SparkSession (Java 17)"]
 filterwarnings = ["ignore::DeprecationWarning"]
 
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["tests/*", "*/tests/*", ".github/*", "dashboard/*"]
+
+[tool.coverage.report]
+skip_covered = true
+
 [tool.mypy]
 python_version = "3.11"
 files = ["contract", "dashboard", "producer", "spark"]
