@@ -62,9 +62,10 @@ def read_log(path: Path) -> list[dict]:
 
 
 def evaluate(records: list[dict], end_offsets: dict[str, int] | None, now: datetime,
-             t: Thresholds = Thresholds()) -> list[Check]:  # fmt: skip
+             t: Thresholds | None = None) -> list[Check]:  # fmt: skip
     """The health rules on a progress log. `end_offsets` maps partition -> Kafka high watermark,
     or None when Kafka could not be reached."""
+    t = t or Thresholds()
     checks: list[Check] = []
     by_query: dict[str, list[dict]] = {q: [] for q in QUERIES}
     for r in records:
@@ -106,7 +107,8 @@ def evaluate(records: list[dict], end_offsets: dict[str, int] | None, now: datet
             detail = f"{dropped} late rows dropped in the last {n} batches"
             checks.append(Check("late rows", q, True, detail, warning=dropped > 0))
         if q == "bronze":
-            read = next((r["end_offsets"] for r in reversed(batches) if r.get("end_offsets")), {})
+            offsets = (r["end_offsets"] for r in reversed(batches) if r.get("end_offsets"))
+            read: dict = next(offsets, {})
             if end_offsets is None:
                 checks.append(Check("lag", q, False, "cannot reach Kafka to measure lag"))
             else:

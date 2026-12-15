@@ -72,7 +72,7 @@ def validate_event(event: Mapping[str, Any]) -> list[str]:
     if isinstance(timestamp, str) and not _parses_as_timestamp(timestamp):
         reasons.append("bad_timestamp")
     amount = event.get("amount")
-    if _has_type(amount, FIELDS["amount"]) and amount <= 0:
+    if _has_type(amount, FIELDS["amount"]) and isinstance(amount, int | float) and amount <= 0:
         reasons.append("amount_not_positive")
     if fraud_type is not None and fraud_type not in FRAUD_TYPES:
         reasons.append("unknown_fraud_type")

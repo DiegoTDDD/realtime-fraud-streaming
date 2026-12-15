@@ -15,6 +15,15 @@ addopts = "-ra"
 markers = ["spark: needs a local SparkSession (Java 17)"]
 filterwarnings = ["ignore::DeprecationWarning"]
 
+[tool.mypy]
+python_version = "3.11"
+files = ["contract", "dashboard", "producer", "spark"]
+explicit_package_bases = true
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
