@@ -25,7 +25,7 @@
 | Data quality | One contract, enforced three times: the schema registry (BACKWARD compatibility), the producer and Spark. Failures and messages sent without the registry go to quarantine with the reasons, never to Gold |
 | Storage | Delta Lake tables with checkpoints: a job killed mid-stream and restarted writes every Kafka record exactly once (proven in CI). Compaction and vacuum run beside the stream |
 | Operations | Every query's progress is logged; a health check passes or fails the stream on freshness, consumer lag and batch time, and can post to a webhook |
-| Tests | 47 unit tests on a local Spark session with Delta: contract, wire format, restart without duplicates, compaction, health rules |
+| Tests | 60 tests on a local Spark session with Delta: contract, wire format, restart without duplicates, compaction, health rules |
 | CI | The full pipeline runs on Linux (Redpanda in Docker): crash and restart, compaction under load, a schema change rejected, health passing then failing. Also on Windows (Kafka) |
 
 ---
@@ -247,7 +247,7 @@ realtime-fraud-streaming/
 
 ## Automated checks
 
-- **Tests** (`tests.yml`) run on every push and pull request: `ruff` (including type hints on every function in `producer/`, `spark/` and `contract/`, and no `print` there) and 47 unit tests. They cover the contract rules, 3,000 generated events checked against the contract, the fraud patterns, Spark parsing of the registry wire format, quarantine and Gold windows on a local SparkSession with Delta, a stream restarted twice writing each record once, compaction keeping every row, the committed JSON Schema matching the contract, the producer's serialized messages read by Spark, and the health rules.
+- **Tests** (`tests.yml`) run on every push and pull request: `ruff` (including type hints on every function in `producer/`, `spark/` and `contract/`, and no `print` there) and the 60 tests. They cover the contract rules, 3,000 generated events checked against the contract, the fraud patterns, Spark parsing of the registry wire format, quarantine and Gold windows on a local SparkSession with Delta, a stream restarted twice writing each record once, compaction keeping every row, the committed JSON Schema matching the contract, the producer's serialized messages read by Spark, and the health rules.
 - **Pipeline check** (`pipeline-check.yml`) runs the real pipeline on a GitHub runner: Redpanda and its schema registry in Docker, the producer and the Spark job. It shows the registry refusing an incompatible schema and a message sent without the registry landing in quarantine, runs the health check (must pass), kills the job with SIGKILL and restarts it, compacts while the stream writes, requires zero duplicate and zero missing offsets in Bronze, checks the tables' contents, stops the job and requires the health check to fail, and opens the dashboard.
 - **Windows check** (`windows-check.yml`) runs the README steps on Windows with conda, against Apache Kafka and Confluent's community schema registry.
 - **Security audit** (`security-audit.yml`) audits every `requirements*.txt` with `pip-audit` whenever dependencies change and every Monday. It fails only when a vulnerable package has a fixed version available.
